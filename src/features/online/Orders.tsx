@@ -10,10 +10,12 @@ import { formatMoney } from '../finance/utils';
 import { displayDate, validId } from '../learning/utils';
 import { TextLink } from '../finance/Links';
 import { orderLabels, type Order } from './types';
+import { orderPresentation } from '../finance/presentation';
 export function OrderCard({ order: order }: { order: Order }) {
+  const presentation=orderPresentation(order);
   return <Card><Text style={textStyles.section}>{order.className ?? 'Giao dịch học phí'}</Text>{order.courseName && <Text style={textStyles.body}>{order.courseName}</Text>}
     <Text style={[textStyles.label, { fontSize: 22, lineHeight: 30 }]}>{formatMoney(order.amount, order.currency)}</Text>
-    <Badge label={order.reviewRequired ? 'Cần trung tâm kiểm tra' : orderLabels[order.state] ?? 'Đang kiểm tra'} tone={order.state === 'SUCCEEDED' ? 'success' : order.reviewRequired || order.state === 'REVIEW_REQUIRED' ? 'warning' : 'info'} />
+    <Badge label={presentation.label} tone={presentation.tone} />
     <Text style={textStyles.body}>{displayDate(order.createdAt.slice(0, 10))} · {order.displayCode ?? 'GD-' + order.id.slice(0, 8).toUpperCase()}</Text>
     <Button secondary title={order.state === 'SUCCEEDED' && order.receiptId ? 'Xem kết quả và phiếu thu' : 'Kiểm tra giao dịch'} onPress={() => router.push({ pathname: '/payment-orders/[id]', params: { id: order.id } })} />
   </Card>;
@@ -29,7 +31,7 @@ function Content() {
     <Choice title="Trạng thái" value={state} options={[{ value: '', label: 'Tất cả' }, ...Object.entries(orderLabels).map(([value, label]) => ({ value, label }))]} onChange={setState} />
     {invalid ? <StateView title="Đường dẫn không hợp lệ" description="Hãy mở lại từ Học phí." />
       : query.loading ? <StateView loading title="Đang tải giao dịch" description="Vui lòng chờ." />
-      : <>{query.error && <InlineNotice tone="warning" title="Chưa cập nhật được giao dịch" description="Thông tin đang hiển thị là lần xác nhận gần nhất." action={{ title: 'Thử lại', onPress: query.reload }} />}
+      : <>{(query.error || query.refreshError) && <InlineNotice tone="warning" title="Chưa cập nhật được giao dịch" description={query.refreshError?'Thông tin đang hiển thị là lần xác nhận gần nhất.':'Chưa tải được danh sách. Bạn có thể thử lại.'} action={{ title: 'Cập nhật giao dịch', onPress: query.reload }} />}
         {query.data && <>{!query.data.content.length && <StateView title="Chưa có giao dịch phù hợp" description="Chọn khoản cần đóng trong Học phí để bắt đầu thanh toán." />}
           {query.data.content.map(order => <OrderCard key={order.id} order={order} />)}<Pagination page={page} totalPages={query.data.totalPages} onChange={setPage} /></>}
       </>}

@@ -1,3 +1,4 @@
+import {QuickLearning} from '../../features/learning/QuickLearning';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -50,6 +51,7 @@ export default function Home() {
         <Button title="Xem học phí" onPress={() => router.navigate('/tuition')} />
       </Card> : null}
 
+    <QuickLearning/>
     <Card><Row title="Lớp học của tôi" description="Điểm, chuyên cần và tài liệu theo từng lớp" icon="school-outline" onPress={() => router.navigate('/learning')} /></Card>
     {inbox.error && <InlineNotice title="Chưa kiểm tra được thông báo mới" action={{ title: 'Thử lại', onPress: inbox.reload }} />}
   </Screen>;

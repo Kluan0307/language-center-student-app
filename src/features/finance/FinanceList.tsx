@@ -13,6 +13,7 @@ import type { PaymentContext } from '../online/types';
 import { feeLabels } from './types';
 import { MoneyRow, ReceiptCard, TuitionCard } from './components';
 import { TextLink } from './Links';
+import { FeeOverview } from './FeeOverview';
 
 export default function FinanceList({ mode = 'tuitions' }: { mode?: 'tuitions' | 'receipts' }) { return <SessionGate><Content mode={mode} /></SessionGate>; }
 function Content({ mode }: { mode: 'tuitions' | 'receipts' }) {
@@ -32,11 +33,7 @@ function Content({ mode }: { mode: 'tuitions' | 'receipts' }) {
     {invalid ? <StateView title="Đường dẫn không hợp lệ" description="Vui lòng mở lại từ lớp hoặc khoản học phí của bạn." /> : <>
       {mode === 'tuitions' && selected && <><ClassContext id={selected} /><Text style={textStyles.body}>Học phí liên quan đến lớp này. Phiếu thu được lưu trong chi tiết từng khoản.</Text>
         <TextLink title="Xem toàn bộ học phí của tôi" onPress={() => router.setParams({ enrollmentId: undefined, tab: 'due' })} /></>}
-      {summary.data && <Card><MoneyRow title="Tổng còn phải đóng" value={summary.data.coverageComplete ? summary.data.outstanding : null} currency={summary.data.currency} />
-        {!summary.data.coverageComplete ? <InlineNotice tone="warning" title="Tổng học phí đang được xác minh" description="Bạn vẫn có thể kiểm tra từng khoản bên dưới." />
-          : <Text style={textStyles.body}>{summary.data.overdueCount > 0 ? summary.data.overdueCount + ' khoản quá hạn' : 'Không có khoản quá hạn'}</Text>}
-        <Text style={textStyles.body}>Tổng hợp toàn bộ học phí đang có hiệu lực của bạn.</Text>
-      </Card>}
+      {summary.data && <FeeOverview summary={summary.data} stale={!!summary.refreshError} onReload={summary.reload}/>}
       {summary.error && <InlineNotice title="Chưa cập nhật được tổng học phí" description="Các khoản bên dưới vẫn có thể xem riêng." action={{ title: 'Thử lại', onPress: summary.reload }} />}
       {mode === 'tuitions' && !selected && <SegmentedControl value={tab} options={[{ value: 'due', label: 'Cần đóng' }, { value: 'history', label: 'Phiếu thu' }]}
         onChange={value => router.setParams({ tab: value })} />}
@@ -44,11 +41,12 @@ function Content({ mode }: { mode: 'tuitions' | 'receipts' }) {
         : <Heading title={selected ? 'Phiếu thu của khoản học phí' : 'Phiếu thu đã ghi nhận'} subtitle="Bao gồm thanh toán trực tuyến và tiền đóng tại trung tâm." />}
       {mode === 'tuitions' && !selected && <Card><Row title="Giao dịch online" description="Kiểm tra phiên đang chờ và các lần thanh toán VNPAY" icon="swap-horizontal-outline" onPress={() => router.push('/payment-orders')} /></Card>}
       {query.loading ? <StateView loading title="Đang tải dữ liệu" description="Vui lòng chờ." /> : <>
+        {query.refreshError && <InlineNotice tone="warning" title={isFees?'Các khoản học phí chưa được cập nhật':'Phiếu thu chưa được cập nhật'} description="Danh sách đang hiển thị là lần tải trước. Thử cập nhật để kiểm tra thông tin mới." action={{title:'Cập nhật danh sách',onPress:refresh}}/>}
         {query.error && <InlineNotice tone="warning" title="Chưa cập nhật được dữ liệu" description="Thông tin đang hiển thị, nếu có, là lần tải gần nhất." action={{ title: 'Thử lại', onPress: refresh }} />}
-        {contexts.error && <InlineNotice title="Chưa kiểm tra được điều kiện thanh toán" description="Mở chi tiết khoản học phí để kiểm tra lại." />}
+        {(contexts.error || contexts.refreshError) && <InlineNotice title="Chưa kiểm tra được điều kiện thanh toán" description="Mở chi tiết khoản học phí để kiểm tra lại." action={{title:'Kiểm tra điều kiện thanh toán',onPress:contexts.reload}}/>}
         {query.data && <>{query.refreshing && <Text style={textStyles.body}>Đang cập nhật…</Text>}
           {!query.data.content.length && <StateView title={isFees ? 'Không có khoản học phí phù hợp' : 'Chưa có phiếu thu'} description={isFees ? 'Bạn có thể chọn Tất cả khoản học phí để xem thêm.' : 'Phiếu thu xuất hiện khi khoản tiền được trung tâm ghi nhận.'} icon={isFees ? 'wallet-outline' : 'receipt-outline'} />}
-          {query.data.content.map(row => isFees ? <TuitionCard key={row.id} tuition={row as Tuition} context={contexts.data?.find(c => c.tuitionId === row.id)} /> : <ReceiptCard key={row.id} receipt={row as Receipt} />)}
+          {query.data.content.map(row => isFees ? <TuitionCard key={row.id} tuition={row as Tuition} context={contexts.data?.find(c => c.tuitionId === row.id)} stale={!!query.refreshError || !!contexts.refreshError || contexts.fetching} /> : <ReceiptCard key={row.id} receipt={row as Receipt} />)}
           <Pagination page={page} totalPages={query.data.totalPages} onChange={setPage} />
         </>}
       </>}

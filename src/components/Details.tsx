@@ -7,7 +7,7 @@ import { theme as t } from '../theme/tokens';
 export function Badge({ label, tone = 'info' }: { label: string; tone?: 'info' | 'success' | 'warning' | 'danger' }) {
   const color = tone === 'success' ? t.colors.success : tone === 'warning' ? t.colors.warning : tone === 'danger' ? t.colors.danger : t.colors.primary;
   const backgroundColor = tone === 'success' ? t.colors.successLight : tone === 'warning' ? t.colors.warningLight : tone === 'danger' ? t.colors.dangerLight : t.colors.primaryLight;
-  return <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor }}><Text style={{ color, fontSize: 14, lineHeight: 21, fontWeight: '600' }}>{label}</Text></View>;
+  return <View style={{ alignSelf: 'flex-start', maxWidth:'100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor }}><Text style={{ color, fontSize: 14, lineHeight: 21, fontWeight: '600',flexShrink:1 }}>{label}</Text></View>;
 }
 export function Fact({ label, value }: { label: string; value: string | null | undefined }) {
   return <View style={{ gap: 3 }}><Text style={textStyles.body}>{label}</Text><Text style={textStyles.label}>{value || 'Chưa cập nhật'}</Text></View>;

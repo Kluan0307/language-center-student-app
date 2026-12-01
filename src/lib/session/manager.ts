@@ -26,10 +26,12 @@ export function createSessionManager(options: {
     state = next;
     listeners.forEach((fn) => fn());
   };
-  const clearLocalSession = async () => {
+  let loginController:AbortController|null=null;
+  const clearLocalSession = async (message?:string) => {
+    loginController?.abort();loginController=null;
     generation++;
     token = null;
-    set({ status: "anonymous", identity: null });
+    set({ status: "anonymous", identity: null, message });
     await options.storage.clear();
   };
   const api = createApiClient({
@@ -37,17 +39,15 @@ export function createSessionManager(options: {
     token: () => token,
     fetcher: options.fetcher,
     onUnauthorized: (rejected) => {
-      if (token === rejected)
-        void clearLocalSession().catch(() =>
-          set({
-            status: "error",
-            identity: null,
-            message: "Không thể xóa phiên đã lưu. Vui lòng thử lại.",
-          }),
-        );
+      if(token===rejected)void expireSession('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
     },
   });
+  async function expireSession(message:string){
+    const clearing=clearLocalSession(message),attempt=generation;
+    try{await clearing;}catch{if(attempt===generation&&token===null)set({status:'error',identity:null,message:'Không thể xóa phiên đã lưu. Vui lòng thử lại.'});}
+  }
   async function restore() {
+    loginController?.abort();loginController=null;
     const attempt = ++generation;
     token = null;
     set({ status: "loading", identity: null });
@@ -62,12 +62,13 @@ export function createSessionManager(options: {
       const me = await api<unknown>("/auth/me");
       if (attempt !== generation) return;
       if (!isStudentIdentity(me)) {
-        await clearLocalSession();
+        await expireSession("Phiên không thuộc tài khoản học viên hợp lệ. Vui lòng đăng nhập lại.");
         return;
       }
       set({ status: "authenticated", identity: me });
     } catch (error) {
       if (attempt !== generation) return;
+      if(error instanceof ApiError&&(error.status===401||error.status===403)){await expireSession('Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.');return;}
       token = null;
       set({
         status: "error",
@@ -88,12 +89,12 @@ export function createSessionManager(options: {
       try {
         const me = await api<unknown>('/auth/me');
         if (attempt !== generation || candidate !== token) return;
-        if (!isStudentIdentity(me) || me.accountId !== account) { await clearLocalSession(); return; }
+        if (!isStudentIdentity(me) || me.accountId !== account) { await expireSession("Thông tin phiên đã thay đổi. Vui lòng đăng nhập lại."); return; }
         set({ status: 'authenticated', identity: me });
       } catch (error) {
         if (attempt !== generation || candidate !== token) return;
         if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-          await clearLocalSession(); return;
+          await expireSession("Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại."); return;
         }
         set({ ...state, message: 'Chưa kết nối lại máy chủ. Bạn có thể xem thông tin đã tải và thử cập nhật khi có mạng.' });
       }
@@ -103,16 +104,19 @@ export function createSessionManager(options: {
   }
 
   async function login(username: string, password: string) {
-    const attempt = ++generation;
     if (state.status === "authenticated")
       throw new ApiError(
         "http",
         "Vui lòng đăng xuất trước khi đổi tài khoản.",
         409,
       );
+    if(loginController)throw new ApiError('http','Đang đăng nhập. Vui lòng chờ.',409);
+    const controller=new AbortController();loginController=controller;const attempt=++generation;
+    try{
     const response = await api<unknown>("/auth/login", {
       method: "POST",
       authenticated: false,
+      signal:controller.signal,
       body: { username: username.trim(), password },
     });
     if (!response || typeof response !== "object")
@@ -139,7 +143,7 @@ export function createSessionManager(options: {
       onUnauthorized: () => {},
       fetcher: options.fetcher,
     });
-    const me = await probe<unknown>("/auth/me");
+    const me = await probe<unknown>("/auth/me",{signal:controller.signal});
     if (!isStudentIdentity(me))
       throw new ApiError(
         "http",
@@ -151,6 +155,7 @@ export function createSessionManager(options: {
     if (attempt !== generation) return;
     token = candidate;
     set({ status: "authenticated", identity: me });
+    }finally{if(loginController===controller)loginController=null;}
   }
   async function logoutAll() {
     let serverConfirmed = false;

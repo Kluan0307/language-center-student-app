@@ -1,7 +1,9 @@
 import {useSession} from '../../providers/SessionProvider';
 import {shareDocument} from '../documents/downloads';
 import {Text,View} from 'react-native';
-import {useEffect,useState,useRef} from 'react';
+import {useCallback,useEffect,useState,useRef} from 'react';
+import {useFocusEffect} from 'expo-router';
+import {createTransferGuard} from '../documents/transfer';
 import {Button,Card,Heading,InlineNotice,textStyles} from '../../components/ui';
 import {Badge,Disclosure} from '../../components/Details';
 import {useStudentQuery} from '../learning/useStudentQuery';
@@ -13,9 +15,9 @@ type Published={state:string;revision:number|null;publishedAt:string|null;templa
 const labels:Record<string,string>={PASS:'Đạt',FAIL:'Chưa đạt',RECORDED:'Đã ghi nhận',INSUFFICIENT:'Chưa đủ dữ liệu',IN_PROGRESS:'Đang học',ATTENDANCE_NOT_MET:'Chưa đạt chuyên cần',NEEDS_SUPPORT:'Cần hỗ trợ',DEVELOPING:'Đang phát triển',MEETS_EXPECTATIONS:'Đạt yêu cầu',EXEMPT:'Được miễn',INCOMPLETE:'Chưa đủ kết quả',GRADED:'Đã đánh giá',MISSING:'Chưa nhập',ABSENT:'Vắng',NOT_SUBMITTED:'Chưa nộp',NOT_YET_DUE:'Chưa đến ngày'};
 const number=(n:number|null)=>n===null?'—':String(Math.round(n*100)/100);
 export default function GradingPublishedResult({enrollmentId,onPublishedChange,refreshRevision}:{enrollmentId:string;onPublishedChange:(value:boolean)=>void;refreshRevision:number}){
- const {api,identity}=useSession();const [exporting,setExporting]=useState(false);const [exportError,setExportError]=useState('');const active=useRef(0);
- useEffect(()=>{active.current++;return()=>{active.current++;};},[enrollmentId,identity?.accountId]);
- async function download(){const version=active.current;setExporting(true);setExportError('');try{const bytes=await api<ArrayBuffer>('/teaching/student/me/enrollments/'+enrollmentId+'/grading-result/export',{responseType:'bytes'});if(version===active.current)await shareDocument(bytes,'bang-diem-'+enrollmentId+'.csv','text/csv');}catch{if(version===active.current)setExportError('Chưa tải được bảng điểm. Kiểm tra kết nối hoặc tải lại kết quả công bố.');}finally{if(version===active.current)setExporting(false);}}
+ const {api,identity}=useSession();const [exporting,setExporting]=useState(false);const [exportError,setExportError]=useState('');const transfer=useRef(createTransferGuard());
+ useFocusEffect(useCallback(()=>{setExporting(false);setExportError('');return()=>transfer.current.cancel();},[enrollmentId,identity?.accountId]));
+ async function download(){const guard=transfer.current,request=guard.begin();if(!request)return;setExporting(true);setExportError('');try{const bytes=await api<ArrayBuffer>('/teaching/student/me/enrollments/'+enrollmentId+'/grading-result/export',{responseType:'bytes',signal:request.signal});if(guard.current(request))await shareDocument(bytes,'bang-diem-'+enrollmentId+'.csv','text/csv',request.signal);}catch{if(guard.current(request))setExportError('Chưa tải được bảng điểm. Kiểm tra kết nối hoặc tải lại kết quả công bố.');}finally{if(guard.current(request))setExporting(false);guard.finish(request);}}
  const query=useStudentQuery<Published>('/teaching/student/me/enrollments/'+enrollmentId+'/grading-result');const data=query.data;
  useEffect(()=>{onPublishedChange(data?.state==='PUBLISHED'&&!!data.result||data?.state==='UPDATING');},[data,onPublishedChange]);
  useEffect(()=>{if(refreshRevision>0)query.reload();},[refreshRevision,query.reload]);

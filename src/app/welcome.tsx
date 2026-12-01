@@ -1,3 +1,5 @@
+import {ConnectionCheck} from '../components/ConnectionCheck';
+import {InlineNotice} from '../components/ui';
 import { safeReturnTo } from "../features/learning/utils";
 import { SessionStatus } from "../components/SessionStatus";
 import { useState } from "react";
@@ -58,6 +60,7 @@ export default function Welcome() {
               Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.
             </Text>
           )}
+          {session.message&&<InlineNotice title="Vui lòng đăng nhập lại" description={session.message}/>}
           <Field
             label="Tên đăng nhập"
             username
@@ -86,6 +89,7 @@ export default function Welcome() {
             disabled={busy}
             onPress={() => router.push("/contact")}
           />
+          <ConnectionCheck disabled={busy}/>
           <Text style={textStyles.body}>
             Dùng tài khoản trung tâm đã cấp. Không tự đăng ký bằng mã học viên.
           </Text>

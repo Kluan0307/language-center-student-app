@@ -20,6 +20,7 @@ function Content({ mode }: { mode: 'tuitions' | 'receipts' }) {
     {!key ? <StateView title="Đường dẫn không hợp lệ" description="Vui lòng chọn lại khoản học phí hoặc phiếu thu." />
       : query.loading ? <StateView loading title="Đang tải chi tiết" description="Vui lòng chờ." />
       : <>{query.error && <InlineNotice tone="warning" title="Chưa cập nhật được chi tiết" description="Số dư cần được kiểm tra lại trước khi thanh toán." action={{ title: 'Thử lại', onPress: query.reload }} />}
+        {query.refreshError && <InlineNotice tone="warning" title={mode==='tuitions'?'Số dư chưa được cập nhật':'Phiếu thu chưa được cập nhật'} description="Thông tin đang hiển thị là lần tải trước. Vui lòng kiểm tra lại nếu vừa đóng tiền." action={{title:'Cập nhật chi tiết',onPress:query.reload}}/>}
         {data && tuition && <>
           <Heading title={receipt ? receipt.receiptNo ?? 'Phiếu #' + receipt.id : tuition.enrollmentLabel} subtitle={tuition.courseName ?? 'Thông tin khóa học đang được xác minh'} />
           <Card><Badge label={receipt ? receiptLabels[receipt.state] ?? 'Cần xác minh' : feeLabels[tuition.status] ?? 'Cần xác minh'} tone={receipt?.state === 'VALID' || tuition.status === 'PAID' ? 'success' : tuition.overdue ? 'danger' : 'info'} />

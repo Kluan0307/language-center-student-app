@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import {ConnectionCheck} from './ConnectionCheck';
+import { useState,useEffect } from "react";
 import { Text } from "react-native";
 import { useSession } from "../providers/SessionProvider";
 import { Button, Screen, StateView } from "./ui";
@@ -6,6 +7,7 @@ import { theme } from "../theme/tokens";
 export function SessionStatus() {
   const session = useSession();
   const [error, setError] = useState<string>();
+  const [slow,setSlow]=useState(false);useEffect(()=>{setSlow(false);if(session.status!=='loading')return;const timer=setTimeout(()=>setSlow(true),10000);return()=>clearTimeout(timer);},[session.status]);
   return (
     <Screen>
       <StateView
@@ -22,7 +24,7 @@ export function SessionStatus() {
             : undefined
         }
       />
-      {session.status === "error" && (
+      {(session.status === "error"||slow) && (
         <Button
           title="Thoát phiên trên thiết bị này"
           secondary
@@ -33,6 +35,8 @@ export function SessionStatus() {
           }}
         />
       )}
+      {session.status === "error"&&<ConnectionCheck/>}
+      {slow&&<Text style={{color:theme.colors.text}}>Việc mở phiên đang lâu hơn bình thường. Bạn có thể quay lại đăng nhập và thử lại.</Text>}
       {error && (
         <Text accessibilityRole="alert" style={{ color: theme.colors.danger }}>
           {error}

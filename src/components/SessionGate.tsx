@@ -5,6 +5,7 @@ import { safeReturnTo, scheduleParams } from '../features/learning/utils';
 export function SessionGate({ children }: React.PropsWithChildren) {
   const session = useSession(), pathname = usePathname(), params = useGlobalSearchParams();
   const keys: Record<string, string[]> = {
+    '/learning':['open','group','page'],
     '/support': ['category', 'resourceType', 'resourceId', 'resourceKey'], '/documents': ['enrollmentId'],
     '/tuition': ['enrollmentId', 'tab'], '/receipts': ['tuitionId'], '/payment-orders': ['tuitionId'],
   };

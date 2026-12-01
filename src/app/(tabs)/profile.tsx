@@ -1,3 +1,4 @@
+import {AppVersion} from '../../components/AppVersion';
 import { router } from 'expo-router';
 import { Alert, Text } from 'react-native';
 import { useState } from 'react';
@@ -33,6 +34,7 @@ export default function Profile() {
       <Fact label="Điện thoại" value={profile.phone} /><Fact label="Email" value={profile.email} /><Fact label="Địa chỉ" value={profile.address} />
       <Button secondary title="Yêu cầu cập nhật thông tin" onPress={() => router.push(supportLink('PROFILE', 'PROFILE', String(profile.studentId)))} />
     </Disclosure>}
+    <AppVersion/>
     <Button secondary title="Đăng xuất" disabled={busy} onPress={() => setConfirm(true)} />
     <BottomSheet visible={confirm} title="Đăng xuất tài khoản?" onClose={() => { if (!busy) setConfirm(false); }}>
       <Text style={textStyles.body}>Thao tác này kết thúc phiên đăng nhập trên tất cả thiết bị của tài khoản.</Text>

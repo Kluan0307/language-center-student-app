@@ -31,7 +31,7 @@ export function Heading({ title, subtitle }: { title: string; subtitle?: string 
 export function SectionTitle({ title, action }: { title: string; action?: { title: string; onPress: () => void } }) {
   return <View style={s.sectionHeader}><Text accessibilityRole="header" style={[textStyles.section, { flex: 1, marginBottom: 0 }]}>{title}</Text>
     {action && <Pressable accessibilityRole="button" onPress={action.onPress} style={({ pressed }) => [s.textAction, pressed && s.pressed]}>
-      <Text style={{ color: t.colors.primary, fontSize: 15, fontWeight: '600' }}>{action.title}</Text>
+      <Text style={{ color: t.colors.primary, fontSize: 15, lineHeight:22, fontWeight: '600',textAlign:'right' }}>{action.title}</Text>
     </Pressable>}</View>;
 }
 export function Card({ children }: React.PropsWithChildren) { return <View style={s.card}>{children}</View>; }
@@ -97,8 +97,8 @@ const s = StyleSheet.create({
   content: { padding: t.spacing.lg, gap: t.spacing.lg, width: '100%', maxWidth: 700, alignSelf: 'center' },
   heading: { gap: 4 }, title: { fontSize: 25, lineHeight: 33, fontWeight: '700', color: t.colors.text },
   subtitle: { fontSize: 15, lineHeight: 22, color: t.colors.muted },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  textAction: { minHeight: t.touchTarget, minWidth: t.touchTarget, justifyContent: 'center', paddingLeft: 8 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8,flexWrap:'wrap' },
+  textAction: { minHeight: t.touchTarget, minWidth: t.touchTarget,maxWidth:'100%',flexShrink:1, justifyContent: 'center', paddingLeft: 8 },
   card: { backgroundColor: t.colors.surface, borderRadius: t.radius.lg, padding: t.spacing.lg, borderWidth: 1, borderColor: t.colors.border, gap: t.spacing.md },
   button: { minHeight: t.touchTarget, borderRadius: t.radius.md, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: t.colors.primary, justifyContent: 'center', alignItems: 'center' },
   secondary: { backgroundColor: t.colors.primaryLight },

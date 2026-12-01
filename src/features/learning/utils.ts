@@ -181,6 +181,7 @@ export function safeReturnTo(value: unknown): string | null {
     if (p.get('tab') === 'history' || p.get('tab') === 'due') clean.set('tab', p.get('tab')!);
     return clean.size ? '/tuition?' + clean.toString() : '/tuition';
   }
+  if(value.startsWith('/learning?')){const p=new URLSearchParams(value.slice(value.indexOf('?')+1)),clean=new URLSearchParams();for(const key of p.keys())if(!['open','group','page'].includes(key)||p.getAll(key).length!==1)return null;const target=p.get('open');if(target&&!['grades','attendance','documents'].includes(target))return null;if(target)clean.set('open',target);const group=p.get('group');if(group&&!['CURRENT','HISTORY'].includes(group))return null;if(group)clean.set('group',group);const page=p.get('page');if(page!==null){if(!/^\d+$/.test(page)||!Number.isSafeInteger(Number(page))||Number(page)>=100000)return null;clean.set('page',String(Number(page)));}return clean.size?'/learning?'+clean.toString():'/learning';}
   if (value.startsWith("/schedule?")) {
     const params = new URLSearchParams(value.slice(value.indexOf("?") + 1));
     const state = scheduleParams({

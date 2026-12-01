@@ -12,7 +12,7 @@ export function canKeepLastData(error: unknown) {
 }
 export function freshnessMs(path: string) {
   // Financial decisions, publications and editable versions always revalidate.
-  return path.startsWith('/finance/') || /\/(grades|final-result|attendance|notification-preferences|support-requests)(\/|\?|$)/.test(path) ? 0 : 15000;
+  return path.startsWith('/finance/') || /\/(grades|grading-result|final-result|attendance|notification-preferences|support-requests)(\/|\?|$)/.test(path) ? 0 : 15000;
 }
 export function createQueryClient(options: { now?: () => number; maxEntries?: number; retentionMs?: number } = {}) {
   const now = options.now ?? Date.now, maxEntries = options.maxEntries ?? 40, retentionMs = options.retentionMs ?? 300000;

@@ -7,12 +7,13 @@ import type { Tuition, Receipt } from './types';
 import { feeLabels, receiptLabels, methods } from './types';
 import { formatMoney } from './utils';
 import type { PaymentContext } from '../online/types';
+import { tuitionAction } from './presentation';
 export function MoneyRow({ title, value, currency = 'VND' }: { title: string; value: string | null | undefined; currency?: string }) {
   return <View style={{ gap: 3 }}><Text style={textStyles.body}>{title}</Text><Text style={[textStyles.label, { fontSize: 22, lineHeight: 30 }]}>{formatMoney(value, currency)}</Text></View>;
 }
-export function TuitionCard({ tuition: t, context }: { tuition: Tuition; context?: PaymentContext }) {
+export function TuitionCard({ tuition: t, context, stale=false }: { tuition: Tuition; context?: PaymentContext; stale?:boolean }) {
   const related = context?.order;
-  const title = context?.action === 'RESUME' ? 'Xem giao dịch đang chờ' : context?.action === 'SUPPORT' ? 'Kiểm tra khoản học phí' : context?.action === 'PAY' ? 'Thanh toán' : 'Xem chi tiết';
+  const title = tuitionAction(context,stale);
   return <Card><Text style={textStyles.section}>{t.enrollmentLabel}</Text>{t.courseName && <Text style={textStyles.body}>{t.courseName}</Text>}
     <Badge label={feeLabels[t.status] ?? 'Cần xác minh'} tone={t.status === 'PAID' ? 'success' : t.overdue ? 'danger' : t.verification !== 'VERIFIED' ? 'warning' : 'info'} />
     <MoneyRow title="Còn phải đóng" value={t.verification === 'VERIFIED' ? t.outstanding : null} currency={t.currency} />

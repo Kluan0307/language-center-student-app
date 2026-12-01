@@ -1,10 +1,12 @@
+**MB6 (26/11/2026):** đã build/xác minh APK 1.2.0 (3), bao gồm MB1–MB5. Dùng URL HTTPS của bản trước; chưa mở tunnel do bộ duyệt tự động từ chối, chưa nghiệm thu điện thoại. Xem backend `docs/student-app/MB6.md` để cài và kiểm tra. Đây là APK nội bộ, chưa phải bản Google Play.
+
 # Language Center — Ứng dụng học viên
 
 React Native, TypeScript và Expo. Ứng dụng dùng API thật qua Gateway, gồm đăng nhập/hồ sơ, lớp và lịch học, điểm đã công bố, chuyên cần, tài liệu, hỗ trợ, học phí, phiếu thu, thanh toán VNPAY sandbox và thông báo trong ứng dụng.
 
 Màn hình xem trước, nút khám phá không đăng nhập và hướng dẫn thẻ test trong giao diện đã được gỡ. Bộ kiểm thử được giữ trong `tests/`, không phải giao diện người dùng và không đóng gói thành chức năng app.
 
-Bản cài nội bộ mới: **1.1.0 (versionCode 2)**, [APK Android ARM64 ~28,8 MB](artifacts/LanguageCenter-1.1.0-sandbox-arm64-20261115014613.apk). Đã xác minh chữ ký khớp bản 1.0.0 trước, không debuggable, phiên bản và HTTPS API nhúng đúng, không đóng gói endpoint/dữ liệu giả lập. Xem [manifest/SHA-256](artifacts/latest-android.json) và [báo cáo xác minh](artifacts/latest-android-verification.json). Chưa có thiết bị kết nối để nghiệm thu native. Gateway/ngrok hiện chưa hoạt động, cần bật lại trước khi đăng nhập.
+Bản cài nội bộ mới: **1.2.0 (versionCode 3)**, [APK Android ARM64 28.8 MB](artifacts/LanguageCenter-1.2.0-sandbox-arm64-20261126074713.apk). Đã xác minh chữ ký khớp bản trước, không debuggable, đúng phiên bản và HTTPS API nhúng. Xem [manifest/SHA-256](artifacts/latest-android.json) và [xác minh](artifacts/latest-android-verification.json). Chưa có thiết bị ADB để cài/nghiệm thu. URL HTTPS hiện chưa có tunnel hoạt động; cần mở ngrok tới Gateway Docker cổng 18080.
 
 ## Chạy phát triển
 

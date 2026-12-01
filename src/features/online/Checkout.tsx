@@ -80,7 +80,7 @@ export default function Checkout({tuition:t}:{tuition:Tuition}){
   return <Card><Text style={textStyles.section}>Thanh toán học phí</Text>
     {checking||context.loading?<StateView loading title="Đang kiểm tra thanh toán" description="Vui lòng chờ."/>:context.error&&!context.data?<StateView title="Chưa kiểm tra được thanh toán" description={context.error} action={{title:'Thử lại',onPress:context.reload}}/>:<>
       {context.data?.sandbox&&<Text style={textStyles.body}>VNPAY sandbox · Giao dịch thử nghiệm</Text>}
-      {context.error&&<InlineNotice tone="warning" title="Chưa cập nhật được điều kiện thanh toán" action={{title:'Thử lại',onPress:context.reload}}/>}
+      {context.refreshError&&<InlineNotice tone="warning" title="Chưa cập nhật được điều kiện thanh toán" description="Thanh toán đang tạm khóa cho đến khi kiểm tra được số dư và phiên giao dịch mới nhất." action={{title:'Kiểm tra lại thanh toán',onPress:context.reload}}/>}
       {context.refreshing&&<Text style={textStyles.body}>Đang cập nhật điều kiện thanh toán…</Text>}
       {error&&<InlineNotice tone="warning" title="Chưa hoàn tất thao tác" description={error}/>}
       {storageError?<><Button secondary title="Thử kiểm tra lại" onPress={()=>setReadRevision(v=>v+1)}/><TextLink title="Kiểm tra giao dịch trước đó" onPress={()=>router.push('/payment-orders')}/></>:intent?<>
